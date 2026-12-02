@@ -22,10 +22,9 @@ import java.util.ArrayList;
 public class LiftSession {
     // LO 3: A LiftSession has-a Lift
     private Lift lift;
+    private String date;
     // LO 3: A LiftSession has-many loggedSets
     // LO 5: Strongly typed collection of LoggedSet objects
-
-    private String date;
     private ArrayList<LoggedSet> sets;
 
     public LiftSession(Lift lift, String date) throws InvalidEntryException {
