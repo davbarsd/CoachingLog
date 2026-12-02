@@ -35,13 +35,25 @@ public abstract class Lift {
 	 * 
 	 * @param weight the weight lifted in pounds
 	 * @param reps   the number of reps performed
-	 * @return thr projected one-rep max in poinds
+	 * @return the projected one-rep max in pounds
 	 */
 	// LO 3: Writes a method with params.
 	public double calculate1RM(double weight, int reps) {
 		// return the formula result
 		return weight * (1 + reps / 30.0);
 	}
+
+	/**
+	 * Compares a one-rep max to the client's bodyweight and returns a string
+	 * indicating the strength level.
+	 * 
+	 * @param oneRM      the projected one-rep max in pounds
+	 * @param bodyWeight the athlete's bodyweight in pounds
+	 * @param table      "M" for Men, "W" for Women
+	 * @return "Novice", "Intermediate", or "Elite" based on the comparison
+	 */
+	// LO 4: Abstract method: every Lift subclass must override
+	public abstract String getLevel(double oneRM, double bodyWeight, String table);
 
 	/**
 	 * Returns the name of lift
