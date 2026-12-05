@@ -8,7 +8,7 @@ package CoachingLog;
  *         References: Follows the pattern of my LoggedSetTester class.
  *         try/catch from Java, Java, Java, Section 10.4.
  *         https://claude.ai/share/4c0500f2-4dd0-4d38-b66d-fcdd5a1c8a91
- *         
+ * 
  *         Version/date: 1.0, November 30, 2026
  *
  *         Responsibilities of class: Tests LiftSession by logging three Squat
