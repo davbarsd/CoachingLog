@@ -12,9 +12,7 @@ import java.util.ArrayList;
  *         Version/date: 1.0, December 7, 2026
  *
  *         Responsibilities of class: Represents one client (name, bodyweight,
- *         and
- *         standards table) and their lift sessions, and reports each lift's
- *         sessions,
+ *         and standards table) and their lift sessions, and reports each lift's sessions,
  *         best 1RM, strength level, and most recent session.
  */
 public class Client {
