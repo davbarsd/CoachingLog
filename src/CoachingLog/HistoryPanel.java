@@ -1,0 +1,194 @@
+package CoachingLog;
+
+import java.awt.BorderLayout;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.util.ArrayList;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.table.DefaultTableModel;
+
+/**
+ * Lead Author(s):
+ *
+ * @author David Barron
+ *
+ *         References: First draft by Claude (Anthropic) from my UML and
+ *         mock-ups; reviewed and edited by me. Chat:
+ *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
+ *
+ *         Version/date: 1.0, December 9, 2026
+ *
+ *         Responsibilities of class: Shows one client's sessions for the
+ *         chosen lift, the sets of one session, and working weights from the
+ *         best estimated 1RM.
+ */
+// LO 4: A HistoryPanel is-a JPanel
+public class HistoryPanel extends JPanel {
+    // LO 3: A HistoryPanel has-a Client (the one being shown)
+    private Client client;
+
+    // LO 5: Strongly typed list of lifts, in the same order as liftFilter
+    private ArrayList<Lift> lifts;
+    private JComboBox<String> liftFilter;
+
+    private JLabel summaryLabel;
+    private DefaultTableModel sessionsModel;
+    private JTable sessionsTable;
+    private DefaultTableModel setsModel;
+    private JTable setsTable;
+    private JTextArea workingWeights;
+
+    // Button the ActionListeners will use later
+    private JButton showSetsButton;
+
+    /**
+     * Builds the History screen: lift filter on top, sessions and sets tables
+     * in the middle, working weights on the right.
+     */
+    public HistoryPanel() {
+        // LO 6: BorderLayout: filter on top, tables in the middle, working
+        // weights on the right
+        setLayout(new BorderLayout(16, 12));
+        setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
+
+        lifts = new ArrayList<Lift>();
+        lifts.add(new Bench());
+        lifts.add(new Squat());
+        lifts.add(new Deadlift());
+
+        add(buildFilter(), BorderLayout.NORTH);
+
+        // LO 6: GridLayout stacks the two tables, one above the other
+        JPanel tables = new JPanel(new GridLayout(2, 1, 0, 12));
+
+        String[] sessionColumns = { "Date", "Sets", "Volume (lb)", "Best est. 1RM (lb)" };
+        sessionsModel = new DefaultTableModel(sessionColumns, 0);
+        sessionsTable = new JTable(sessionsModel);
+        sessionsTable.setDefaultEditor(Object.class, null); // read-only
+        JScrollPane sessionsScroll = new JScrollPane(sessionsTable);
+        sessionsScroll.setBorder(BorderFactory.createTitledBorder("Sessions"));
+        tables.add(sessionsScroll);
+
+        String[] setColumns = { "Set", "Target", "Actual", "Weight (lb)", "Volume (lb)", "Est. 1RM (lb)" };
+        setsModel = new DefaultTableModel(setColumns, 0);
+        setsTable = new JTable(setsModel);
+        setsTable.setDefaultEditor(Object.class, null); // read-only
+        JScrollPane setsScroll = new JScrollPane(setsTable);
+        setsScroll.setBorder(BorderFactory.createTitledBorder("Sets"));
+        tables.add(setsScroll);
+
+        add(tables, BorderLayout.CENTER);
+
+        workingWeights = new JTextArea();
+        workingWeights.setEditable(false);
+        workingWeights.setFont(new Font("Monospaced", Font.PLAIN, 13));
+        JScrollPane weightsScroll = new JScrollPane(workingWeights);
+        weightsScroll.setBorder(BorderFactory.createTitledBorder("Working weights"));
+        weightsScroll.setPreferredSize(new Dimension(210, 0));
+        add(weightsScroll, BorderLayout.EAST);
+    }
+
+    /**
+     * Builds the top area: the lift filter and Show sets button, with a
+     * summary line underneath.
+     *
+     * @return the finished filter panel
+     */
+    private JPanel buildFilter() {
+        // LO 6: GridLayout stacks the filter row above the summary line
+        JPanel top = new JPanel(new GridLayout(2, 1));
+
+        // LO 6: FlowLayout lines up the label, filter and button
+        JPanel filterRow = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        liftFilter = new JComboBox<String>();
+        for (Lift lift : lifts) {
+            liftFilter.addItem(lift.getName());
+        }
+        showSetsButton = new JButton("Show sets");
+        filterRow.add(new JLabel("Lift"));
+        filterRow.add(liftFilter);
+        filterRow.add(showSetsButton);
+        top.add(filterRow);
+
+        summaryLabel = new JLabel(" ");
+        summaryLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
+        top.add(summaryLabel);
+        return top;
+    }
+
+    /**
+     * Shows one client's history for the lift chosen in the filter.
+     *
+     * @param client the client to show
+     */
+    public void showClient(Client client) {
+        this.client = client;
+        showLift(lifts.get(liftFilter.getSelectedIndex()));
+    }
+
+    /**
+     * Fills the summary, the sessions table and the working weights for one
+     * lift, then shows the sets of the most recent session.
+     *
+     * @param lift the lift to show
+     */
+    public void showLift(Lift lift) {
+        sessionsModel.setRowCount(0);
+        setsModel.setRowCount(0);
+        workingWeights.setText("");
+        if (client == null) {
+            summaryLabel.setText(" ");
+            return;
+        }
+
+        ArrayList<LiftSession> sessions = client.getSessionsFor(lift);
+        if (sessions.isEmpty()) {
+            summaryLabel.setText("No " + lift.getName() + " sessions yet.");
+            return;
+        }
+
+        double best = client.getBest1RM(lift);
+        summaryLabel.setText(String.format("Best est. 1RM %.1f lb (%s) - %d sessions", best,
+                client.getLevel(lift), sessions.size()));
+
+        // Newest session first
+        for (int i = sessions.size() - 1; i >= 0; i--) {
+            LiftSession session = sessions.get(i);
+            sessionsModel.addRow(new Object[] { session.getDate(), session.getSets().size(),
+                    String.format("%.0f", session.getTotalVolume()),
+                    String.format("%.1f", session.getBestEstimated1RM()) });
+        }
+
+        // Reuses my CISC 190 percentage table
+        workingWeights.setText(lift.getPercentageTable(best));
+
+        showSets(client.getPreviousSession(lift));
+    }
+
+    /**
+     * Fills the sets table for one session. The Show sets listener will call
+     * this too.
+     *
+     * @param session the session whose sets to show
+     */
+    public void showSets(LiftSession session) {
+        setsModel.setRowCount(0);
+        ArrayList<LoggedSet> sets = session.getSets();
+        for (int i = 0; i < sets.size(); i++) {
+            LoggedSet set = sets.get(i);
+            double estimate = session.getLift().calculate1RM(set.getWeight(), set.getActualReps());
+            setsModel.addRow(new Object[] { i + 1, set.getTargetReps(), set.getActualReps(), set.getWeight(),
+                    String.format("%.0f", set.getVolume()), String.format("%.1f", estimate) });
+        }
+    }
+}
