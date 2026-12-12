@@ -6,20 +6,21 @@ package CoachingLog;
  * @author David Barron
  *
  *         References: The constructor and getters follow the pattern of my own
- *         Lift class. 
+ *         Lift class.
  *         Validation follows Java, Java, Java, Section 10.6.
  *
- *         Version/date: 1.1, November 18, 2026
+ *         Version/date: 1.2, December 11, 2026
  *
  *         Responsibilities of class: Represents one performed set (target reps,
  *         actual reps, and weight), rejects invalid entries, and reports its
- *         volume (actual reps * weight).
+ *         volume (actual reps * weight) and its line for the save file.
  */
-public class LoggedSet {
+// LO 4: A LoggedSet is-a Saveable (it implements Saveable).
+public class LoggedSet implements Saveable {
 	private int targetReps;
 	private int actualReps;
 	private double weight;
-	
+
 	/**
 	 * Creates one set after checking that each entry is valid.
 	 *
@@ -59,5 +60,16 @@ public class LoggedSet {
 
 	public double getVolume() {
 		return weight * actualReps;
+	}
+
+	/**
+	 * Turns this set into one line for the save file, in the form
+	 * SET,targetReps,actualReps,weight (for example, SET,8,8,85.0).
+	 *
+	 * @return this set as one comma-separated line
+	 */
+	@Override
+	public String toFileLine() {
+		return "SET" + "," + targetReps + "," + actualReps + "," + weight;
 	}
 }
