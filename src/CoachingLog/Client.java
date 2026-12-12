@@ -9,13 +9,15 @@ import java.util.ArrayList;
  *
  *         References: Follows the pattern of my LiftSession class.
  *
- *         Version/date: 1.0, December 7, 2026
+ *         Version/date: 1.1, December 11, 2026
  *
  *         Responsibilities of class: Represents one client (name, bodyweight,
- *         and standards table) and their lift sessions, and reports each lift's sessions,
- *         best 1RM, strength level, and most recent session.
+ *         and standards table) and their lift sessions, reports each lift's
+ *         sessions, best 1RM, strength level, and most recent session, and
+ *         turns itself into one line for the save file.
  */
-public class Client {
+// LO 4: A Client is-a Saveable (it implements Saveable).
+public class Client implements Saveable {
     private String name;
     private double bodyweight;
     private String table;
@@ -152,5 +154,17 @@ public class Client {
         }
         return matches.get(matches.size() - 1);
 
+    }
+
+    /**
+     * Turns this client into one line for the save file, in the form
+     * CLIENT,name,bodyweight,table (for example, CLIENT,Maya Torres,138.0,W).
+     * Their sessions are saved on their own SESSION lines.
+     *
+     * @return this client as one comma-separated line
+     */
+    @Override
+    public String toFileLine() {
+        return "CLIENT" + "," + name + "," + bodyweight + "," + table;
     }
 }
