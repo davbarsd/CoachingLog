@@ -11,15 +11,16 @@ import java.util.ArrayList;
  *         loops follow the getPercentageTable loop in my Lift class.
  *         https://claude.ai/share/e9a430a2-380f-49f4-93da-53a4368d72c2
  * 
- *         Version/date: 1.0, December 02, 2026
- * 
+ *         Version/date: 1.1, December 11, 2026
+ *
  *         Responsibilities of class: Represents a session of a specific lift on
  *         a specific date.
  *         Contains a list of LoggedSet objects, and methods to calculate total
- *         volume and best estimated 1RM for the session.
+ *         volume and best estimated 1RM for the session. Turns itself into
+ *         one line for the save file.
  */
-
-public class LiftSession {
+// LO 4: A LiftSession is-a Saveable (it implements Saveable).
+public class LiftSession implements Saveable {
     // LO 3: A LiftSession has-a Lift
     private Lift lift;
     private String date;
@@ -72,4 +73,15 @@ public class LiftSession {
 
     }
 
+    /**
+     * Turns this session into one line for the save file, in the form
+     * SESSION,liftName,date (for example, SESSION,Bench Press,2026-12-01).
+     * Its sets are saved on their own SET lines.
+     *
+     * @return this session as one comma-separated line
+     */
+    @Override
+    public String toFileLine() {
+        return "SESSION" + "," + lift.getName() + "," + date;
+    }
 }
