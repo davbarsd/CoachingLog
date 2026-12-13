@@ -5,12 +5,15 @@ import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 import javax.swing.BorderFactory;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JList;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
@@ -24,22 +27,25 @@ import javax.swing.ListSelectionModel;
  *         mock-ups; reviewed and edited by me. Chat:
  *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
  *
- *         Version/date: 1.0, December 9, 2026
+ *         Version/date: 1.1, December 12, 2026
  *
  *         Responsibilities of class: Shows the list of client names with the
- *         Open Client, Add and Remove buttons, and rebuilds the list from the
- *         roster.
+ *         Open Client, Add and Remove buttons, handles those three buttons,
+ *         and rebuilds the list from the roster.
  */
-// LO 4: A ClientPanel is-a JPanel
-public class ClientPanel extends JPanel {
+// LO 4: A ClientPanel is-a JPanel, and is-a ActionListener (it implements
+// ActionListener)
+public class ClientPanel extends JPanel implements ActionListener {
     // LO 3: A ClientPanel has-a ClientRoster
     private ClientRoster roster;
+
+    // LO 3: A ClientPanel has-a MainWindow (so it can open a client)
+    private MainWindow window;
 
     // LO 5: Strongly typed list model and list of client names
     private DefaultListModel<String> listModel;
     private JList<String> clientList;
 
-    // Buttons the ActionListeners will use later
     private JButton openButton;
     private JButton addButton;
     private JButton removeButton;
@@ -48,9 +54,11 @@ public class ClientPanel extends JPanel {
      * Builds the client list panel.
      *
      * @param roster the roster whose clients are listed
+     * @param window the main window, used to open a client
      */
-    public ClientPanel(ClientRoster roster) {
+    public ClientPanel(ClientRoster roster, MainWindow window) {
         this.roster = roster;
+        this.window = window;
 
         // LO 6: BorderLayout: title on top, list in the middle, buttons at
         // the bottom
@@ -85,6 +93,115 @@ public class ClientPanel extends JPanel {
         buttons.add(addRemove);
         add(buttons, BorderLayout.SOUTH);
 
+        // LO 6: This panel listens to its own three buttons
+        openButton.addActionListener(this);
+        addButton.addActionListener(this);
+        removeButton.addActionListener(this);
+
+        refreshList();
+    }
+
+    /**
+     * Runs when any of the three buttons is clicked, and checks which one it
+     * was.
+     *
+     * @param e the click, which knows which button it came from
+     */
+    // LO 6: One actionPerformed for all three buttons; getSource() tells them
+    // apart (no action commands, no instanceof)
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == openButton) {
+            openSelectedClient();
+        } else if (e.getSource() == addButton) {
+            addClient();
+        } else if (e.getSource() == removeButton) {
+            removeSelectedClient();
+        }
+    }
+
+    /**
+     * Opens the client picked in the list on every screen.
+     */
+    private void openSelectedClient() {
+        String name = clientList.getSelectedValue();
+        if (name == null) {
+            JOptionPane.showMessageDialog(this, "Pick a client from the list first.");
+            return;
+        }
+        window.showClient(roster.findClient(name));
+    }
+
+    /**
+     * Asks for a new client's name, bodyweight and table, adds them to the
+     * roster, and opens them.
+     */
+    // LO 7: Bad input shows a message instead of crashing the program
+    private void addClient() {
+        try {
+            String name = JOptionPane.showInputDialog(this, "Client name:");
+            if (name == null) {
+                return; // Cancel was pressed
+            }
+            // The save file splits on commas, so a comma in a name would
+            // break loading
+            if (name.contains(",")) {
+                JOptionPane.showMessageDialog(this, "Names can't contain commas.", "Can't add client",
+                        JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+
+            String weightText = JOptionPane.showInputDialog(this, "Bodyweight (lb):");
+            if (weightText == null) {
+                return;
+            }
+            double bodyweight = Double.parseDouble(weightText.trim());
+
+            String table = JOptionPane.showInputDialog(this, "Standards table (M or W):");
+            if (table == null) {
+                return;
+            }
+
+            // trim() drops extra spaces; toUpperCase() lets the coach type m
+            // or w
+            Client newClient = new Client(name.trim(), bodyweight, table.trim().toUpperCase());
+            roster.addClient(newClient);
+            refreshList();
+            clientList.setSelectedValue(newClient.getName(), true);
+            window.showClient(newClient);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Bodyweight must be a number, like 165.", "Can't add client",
+                    JOptionPane.ERROR_MESSAGE);
+        } catch (InvalidEntryException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Can't add client", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    /**
+     * Removes the client picked in the list, after asking to make sure.
+     */
+    private void removeSelectedClient() {
+        String name = clientList.getSelectedValue();
+        if (name == null) {
+            JOptionPane.showMessageDialog(this, "Pick a client from the list first.");
+            return;
+        }
+        int answer = JOptionPane.showConfirmDialog(this, "Remove " + name + " and all of their sessions?",
+                "Remove client", JOptionPane.YES_NO_OPTION);
+        if (answer == JOptionPane.YES_OPTION) {
+            roster.removeClient(name);
+            refreshList();
+            window.showFirstClient();
+        }
+    }
+
+    /**
+     * Switches to a different roster (after Load) and rebuilds the list.
+     *
+     * @param roster the roster to list from now on
+     */
+    public void setRoster(ClientRoster roster) {
+        this.roster = roster;
         refreshList();
     }
 

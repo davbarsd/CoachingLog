@@ -5,6 +5,10 @@ import java.awt.CardLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.FileNotFoundException;
+import java.io.IOException;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -22,16 +26,21 @@ import javax.swing.JPanel;
  *         mock-ups; reviewed and edited by me. Chat:
  *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
  *
- *         Version/date: 1.0, December 9, 2026
+ *         Version/date: 1.1, December 12, 2026
  *
  *         Responsibilities of class: Builds the main window and its regions
- *         (client list, header, screen cards, status line) and shows the
- *         open client on every screen.
+ *         (client list, header, screen cards, status line), shows the open
+ *         client on every screen, handles the Save, Load and screen buttons,
+ *         and loads the save file when the program starts.
  */
-// LO 4: A MainWindow is-a JFrame
-public class MainWindow extends JFrame {
+// LO 4: A MainWindow is-a JFrame, and is-a ActionListener (it implements
+// ActionListener)
+public class MainWindow extends JFrame implements ActionListener {
     // LO 3: A MainWindow has-a ClientRoster
     private ClientRoster roster;
+
+    // LO 3: A MainWindow has-a DataStore (to save and load the roster)
+    private DataStore store;
 
     // LO 3: A MainWindow has-a ClientPanel, OverviewPanel, LogSessionPanel
     // and HistoryPanel
@@ -48,7 +57,6 @@ public class MainWindow extends JFrame {
     private JLabel detailLabel;
     private JLabel statusLabel;
 
-    // Buttons the ActionListeners will use later
     private JButton saveButton;
     private JButton loadButton;
     private JButton overviewButton;
@@ -57,17 +65,18 @@ public class MainWindow extends JFrame {
 
     /**
      * Builds the window: client list on the left, header on top, the three
-     * screens in the middle, and the status line at the bottom.
+     * screens in the middle, and the status line at the bottom. Then loads
+     * the save file, or shows sample clients if there isn't one yet.
      */
     public MainWindow() {
         super("Coaching Log");
         roster = new ClientRoster();
-        addSampleClients();
+        store = new DataStore();
 
         // LO 6: BorderLayout splits the window into regions
         setLayout(new BorderLayout());
 
-        clientPanel = new ClientPanel(roster);
+        clientPanel = new ClientPanel(roster, this);
         add(clientPanel, BorderLayout.WEST);
 
         add(buildHeader(), BorderLayout.NORTH);
@@ -87,11 +96,21 @@ public class MainWindow extends JFrame {
         statusLabel.setBorder(BorderFactory.createEmptyBorder(6, 12, 6, 12));
         add(statusLabel, BorderLayout.SOUTH);
 
-        // Open the first client so the screens are not empty
-        if (!roster.getClients().isEmpty()) {
-            showClient(roster.getClients().get(0));
+        // LO 6: The window listens to its own five header buttons
+        saveButton.addActionListener(this);
+        loadButton.addActionListener(this);
+        overviewButton.addActionListener(this);
+        newSessionButton.addActionListener(this);
+        historyButton.addActionListener(this);
+
+        // LO 8: Load the save file at startup. If it can't be loaded (for
+        // example, the first time the program runs), show sample clients.
+        if (!loadSaveFile()) {
+            addSampleClients();
+            clientPanel.refreshList();
+            showFirstClient();
+            statusLabel.setText("No save file loaded. Showing sample clients - press Save to keep them.");
         }
-        statusLabel.setText("Loaded " + roster.getClients().size() + " sample clients.");
 
         setSize(1180, 720);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -140,6 +159,90 @@ public class MainWindow extends JFrame {
     }
 
     /**
+     * Runs when any of the five header buttons is clicked, and checks which
+     * one it was.
+     *
+     * @param e the click, which knows which button it came from
+     */
+    // LO 6: One actionPerformed for all five buttons; getSource() tells them
+    // apart (no action commands, no instanceof)
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == saveButton) {
+            saveToFile();
+        } else if (e.getSource() == loadButton) {
+            loadSaveFile();
+        } else if (e.getSource() == overviewButton) {
+            showScreen("Overview");
+        } else if (e.getSource() == newSessionButton) {
+            showScreen("New Session");
+        } else if (e.getSource() == historyButton) {
+            showScreen("History");
+        }
+    }
+
+    /**
+     * Saves every client, session and set to the save file.
+     */
+    // LO 7: A failed save shows a message instead of crashing the program
+    private void saveToFile() {
+        try {
+            store.save(roster);
+            statusLabel.setText("Saved " + roster.getClients().size() + " clients.");
+        } catch (IOException e) {
+            showError("Couldn't save: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Loads the roster from the save file and opens its first client. If the
+     * file can't be loaded, keeps the clients already on screen and says why.
+     *
+     * @return true if the file loaded, false if it didn't
+     */
+    // LO 7: Every way loading can fail is caught, so the program tells the
+    // user instead of crashing
+    private boolean loadSaveFile() {
+        try {
+            roster = store.load();
+            clientPanel.setRoster(roster);
+            showFirstClient();
+            statusLabel.setText("Loaded " + roster.getClients().size() + " clients from the save file.");
+            return true;
+        } catch (FileNotFoundException e) {
+            // No save file yet: normal the first time the program runs
+            statusLabel.setText("No save file yet. Press Save to create one.");
+        } catch (IOException e) {
+            showError("Couldn't read the save file: " + e.getMessage());
+        } catch (InvalidEntryException e) {
+            showError("The save file has a bad entry: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            showError("The save file has a number that can't be read.");
+        } catch (ArrayIndexOutOfBoundsException e) {
+            showError("The save file has a line with a missing value.");
+        }
+        return false;
+    }
+
+    /**
+     * Shows one of the three screens.
+     *
+     * @param screenName "Overview", "New Session" or "History"
+     */
+    public void showScreen(String screenName) {
+        cards.show(cardPanel, screenName);
+    }
+
+    /**
+     * Shows an error message in a pop-up window.
+     *
+     * @param message what went wrong
+     */
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Coaching Log", JOptionPane.ERROR_MESSAGE);
+    }
+
+    /**
      * Shows one client in the header and on every screen.
      *
      * @param client the client to show
@@ -157,8 +260,23 @@ public class MainWindow extends JFrame {
     }
 
     /**
-     * Adds sample clients so the window has something to show. Temporary:
-     * DataStore's load replaces this once save and load work.
+     * Opens the first client on the roster, or clears the header if the
+     * roster is empty (for example, after the last client is removed).
+     */
+    public void showFirstClient() {
+        if (roster.getClients().isEmpty()) {
+            nameLabel.setText("No client open");
+            detailLabel.setText(" ");
+            logSessionPanel.showClient(null);
+            historyPanel.showClient(null);
+        } else {
+            showClient(roster.getClients().get(0));
+        }
+    }
+
+    /**
+     * Adds sample clients so the window has something to show when there is
+     * no save file yet.
      */
     // LO 7: a bad sample entry shows a message instead of crashing the program
     private void addSampleClients() {
@@ -196,7 +314,7 @@ public class MainWindow extends JFrame {
             roster.addClient(new Client("Dev Okafor", 205, "M"));
             roster.addClient(new Client("Priya Shah", 124, "W"));
         } catch (InvalidEntryException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Sample data error", JOptionPane.ERROR_MESSAGE);
+            showError("Sample data error: " + e.getMessage());
         }
     }
 
