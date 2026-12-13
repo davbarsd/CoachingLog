@@ -4,6 +4,8 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
@@ -23,14 +25,20 @@ import javax.swing.table.DefaultTableModel;
  *         mock-ups; reviewed and edited by me. Chat:
  *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
  *
- *         Version/date: 1.0, December 9, 2026
+ *         Version/date: 1.1, December 12, 2026
  *
  *         Responsibilities of class: Shows one client's best estimated 1RM,
  *         bodyweight ratio and strength level for each lift, and a table of
- *         their recent sessions.
+ *         their recent sessions. Its Start New Session button opens the New
+ *         Session screen.
  */
-// LO 4: An OverviewPanel is-a JPanel
-public class OverviewPanel extends JPanel {
+// LO 4: An OverviewPanel is-a JPanel, and is-a ActionListener (it implements
+// ActionListener)
+public class OverviewPanel extends JPanel implements ActionListener {
+    // LO 3: An OverviewPanel has-a MainWindow (so its button can switch
+    // screens)
+    private MainWindow window;
+
     // LO 5: Strongly typed lists: one Lift and one of each label per lift,
     // in the same order
     private ArrayList<Lift> lifts;
@@ -41,14 +49,17 @@ public class OverviewPanel extends JPanel {
     private DefaultTableModel sessionsModel;
     private JTable sessionsTable;
 
-    // Button the ActionListeners will use later
     private JButton startSessionButton;
 
     /**
      * Builds the Overview screen: three lift cards on top and the recent
      * sessions table below.
+     *
+     * @param window the main window, used to switch screens
      */
-    public OverviewPanel() {
+    public OverviewPanel(MainWindow window) {
+        this.window = window;
+
         // LO 6: BorderLayout: lift cards on top, sessions table in the middle
         setLayout(new BorderLayout(0, 16));
         setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
@@ -75,6 +86,8 @@ public class OverviewPanel extends JPanel {
         recentTitle.setFont(new Font("SansSerif", Font.BOLD, 16));
         recentTop.add(recentTitle, BorderLayout.WEST);
         startSessionButton = new JButton("Start New Session");
+        // LO 6: This panel listens to its own button
+        startSessionButton.addActionListener(this);
         recentTop.add(startSessionButton, BorderLayout.EAST);
         recent.add(recentTop, BorderLayout.NORTH);
 
@@ -118,11 +131,37 @@ public class OverviewPanel extends JPanel {
     }
 
     /**
-     * Fills the lift cards and the sessions table for one client.
+     * Runs when Start New Session is clicked, and opens the New Session
+     * screen.
      *
-     * @param client the client to show
+     * @param e the click, which knows which button it came from
+     */
+    // LO 6: getSource() checks which button was clicked (no action commands,
+    // no instanceof)
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == startSessionButton) {
+            window.showScreen("New Session");
+        }
+    }
+
+    /**
+     * Fills the lift cards and the sessions table for one client, or clears
+     * them if there is no client.
+     *
+     * @param client the client to show, or null to clear the screen
      */
     public void showClient(Client client) {
+        if (client == null) {
+            for (int i = 0; i < lifts.size(); i++) {
+                oneRMLabels.get(i).setText("-");
+                ratioLabels.get(i).setText(" ");
+                levelLabels.get(i).setText(" ");
+            }
+            sessionsModel.setRowCount(0);
+            return;
+        }
+
         for (int i = 0; i < lifts.size(); i++) {
             Lift lift = lifts.get(i);
             double best = client.getBest1RM(lift);
