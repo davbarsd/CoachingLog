@@ -5,12 +5,15 @@ import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -26,14 +29,16 @@ import javax.swing.table.DefaultTableModel;
  *         mock-ups; reviewed and edited by me. Chat:
  *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
  *
- *         Version/date: 1.0, December 9, 2026
+ *         Version/date: 1.1, December 12, 2026
  *
  *         Responsibilities of class: Shows one client's sessions for the
  *         chosen lift, the sets of one session, and working weights from the
- *         best estimated 1RM.
+ *         best estimated 1RM. Switching the lift filter or pressing Show sets
+ *         updates the tables.
  */
-// LO 4: A HistoryPanel is-a JPanel
-public class HistoryPanel extends JPanel {
+// LO 4: A HistoryPanel is-a JPanel, and is-a ActionListener (it implements
+// ActionListener)
+public class HistoryPanel extends JPanel implements ActionListener {
     // LO 3: A HistoryPanel has-a Client (the one being shown)
     private Client client;
 
@@ -48,7 +53,6 @@ public class HistoryPanel extends JPanel {
     private JTable setsTable;
     private JTextArea workingWeights;
 
-    // Button the ActionListeners will use later
     private JButton showSetsButton;
 
     /**
@@ -115,6 +119,12 @@ public class HistoryPanel extends JPanel {
             liftFilter.addItem(lift.getName());
         }
         showSetsButton = new JButton("Show sets");
+
+        // LO 6: This panel listens to its lift filter and its button. A
+        // JComboBox sends an ActionEvent when a new lift is picked.
+        liftFilter.addActionListener(this);
+        showSetsButton.addActionListener(this);
+
         filterRow.add(new JLabel("Lift"));
         filterRow.add(liftFilter);
         filterRow.add(showSetsButton);
@@ -124,6 +134,38 @@ public class HistoryPanel extends JPanel {
         summaryLabel.setFont(new Font("SansSerif", Font.BOLD, 14));
         top.add(summaryLabel);
         return top;
+    }
+
+    /**
+     * Runs when a new lift is picked in the filter or Show sets is clicked,
+     * and checks which one it was.
+     *
+     * @param e the event, which knows which component it came from
+     */
+    // LO 6: getSource() tells the filter and the button apart (no action
+    // commands, no instanceof)
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == liftFilter) {
+            showLift(lifts.get(liftFilter.getSelectedIndex()));
+        } else if (e.getSource() == showSetsButton) {
+            showSelectedSets();
+        }
+    }
+
+    /**
+     * Shows the sets of the session picked in the Sessions table.
+     */
+    private void showSelectedSets() {
+        int row = sessionsTable.getSelectedRow();
+        if (client == null || row == -1) {
+            JOptionPane.showMessageDialog(this, "Click a session in the Sessions table first.");
+            return;
+        }
+        // The table lists the newest session first, so row 0 is the last
+        // session in the list
+        ArrayList<LiftSession> sessions = client.getSessionsFor(lifts.get(liftFilter.getSelectedIndex()));
+        showSets(sessions.get(sessions.size() - 1 - row));
     }
 
     /**
@@ -176,8 +218,7 @@ public class HistoryPanel extends JPanel {
     }
 
     /**
-     * Fills the sets table for one session. The Show sets listener will call
-     * this too.
+     * Fills the sets table for one session. Show sets calls this too.
      *
      * @param session the session whose sets to show
      */

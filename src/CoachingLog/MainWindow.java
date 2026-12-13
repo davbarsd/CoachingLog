@@ -81,8 +81,8 @@ public class MainWindow extends JFrame implements ActionListener {
 
         add(buildHeader(), BorderLayout.NORTH);
 
-        overviewPanel = new OverviewPanel();
-        logSessionPanel = new LogSessionPanel();
+        overviewPanel = new OverviewPanel(this);
+        logSessionPanel = new LogSessionPanel(this);
         historyPanel = new HistoryPanel();
 
         cards = new CardLayout();
@@ -234,6 +234,15 @@ public class MainWindow extends JFrame implements ActionListener {
     }
 
     /**
+     * Shows a message in the status line at the bottom of the window.
+     *
+     * @param message the message to show
+     */
+    public void setStatus(String message) {
+        statusLabel.setText(message);
+    }
+
+    /**
      * Shows an error message in a pop-up window.
      *
      * @param message what went wrong
@@ -267,6 +276,7 @@ public class MainWindow extends JFrame implements ActionListener {
         if (roster.getClients().isEmpty()) {
             nameLabel.setText("No client open");
             detailLabel.setText(" ");
+            overviewPanel.showClient(null);
             logSessionPanel.showClient(null);
             historyPanel.showClient(null);
         } else {

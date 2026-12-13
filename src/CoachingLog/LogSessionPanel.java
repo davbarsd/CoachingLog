@@ -4,13 +4,17 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextField;
@@ -24,16 +28,26 @@ import javax.swing.JTextField;
  *         mock-ups; reviewed and edited by me. Chat:
  *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
  *
- *         Version/date: 1.0, December 9, 2026
+ *         Version/date: 1.1, December 12, 2026
  *
  *         Responsibilities of class: Shows the New Session screen: the setup
  *         form (lift, date, sets, target reps), one row per set with the
- *         previous session's numbers, and the session totals.
+ *         previous session's numbers, and the session totals. Handles Start
+ *         Session, Check totals and Log Session.
  */
-// LO 4: A LogSessionPanel is-a JPanel
-public class LogSessionPanel extends JPanel {
+// LO 4: A LogSessionPanel is-a JPanel, and is-a ActionListener (it implements
+// ActionListener)
+public class LogSessionPanel extends JPanel implements ActionListener {
     // LO 3: A LogSessionPanel has-a Client (the one being logged)
     private Client client;
+
+    // LO 3: A LogSessionPanel has-a MainWindow (to refresh the other screens
+    // after a session is logged)
+    private MainWindow window;
+
+    // The lift and target reps picked when Start Session was pressed
+    private Lift sessionLift;
+    private int sessionTargetReps;
 
     // LO 5: Strongly typed list of lifts, in the same order as liftBox
     private ArrayList<Lift> lifts;
@@ -51,7 +65,6 @@ public class LogSessionPanel extends JPanel {
     private JLabel oneRMLabel;
     private JLabel levelLabel;
 
-    // Buttons the ActionListeners will use later
     private JButton startButton;
     private JButton checkTotalsButton;
     private JButton logSessionButton;
@@ -59,8 +72,12 @@ public class LogSessionPanel extends JPanel {
     /**
      * Builds the New Session screen: setup form on top, set rows in the
      * middle, totals and buttons at the bottom.
+     *
+     * @param window the main window, refreshed after a session is logged
      */
-    public LogSessionPanel() {
+    public LogSessionPanel(MainWindow window) {
+        this.window = window;
+
         // LO 6: BorderLayout: setup on top, set rows in the middle, totals at
         // the bottom
         setLayout(new BorderLayout(0, 16));
@@ -108,6 +125,8 @@ public class LogSessionPanel extends JPanel {
         setsField = new JTextField("3");
         repsField = new JTextField("8");
         startButton = new JButton("Start Session");
+        // LO 6: This panel listens to its own three buttons
+        startButton.addActionListener(this);
 
         form.add(new JLabel("Lift"));
         form.add(new JLabel("Date (YYYY-MM-DD)"));
@@ -145,6 +164,8 @@ public class LogSessionPanel extends JPanel {
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         checkTotalsButton = new JButton("Check totals");
         logSessionButton = new JButton("Log Session");
+        checkTotalsButton.addActionListener(this);
+        logSessionButton.addActionListener(this);
         buttons.add(checkTotalsButton);
         buttons.add(logSessionButton);
         totals.add(buttons, BorderLayout.EAST);
@@ -158,7 +179,130 @@ public class LogSessionPanel extends JPanel {
      */
     public void showClient(Client client) {
         this.client = client;
+        sessionLift = null;
         clearSetRows();
+    }
+
+    /**
+     * Runs when Start Session, Check totals or Log Session is clicked, and
+     * checks which one it was.
+     *
+     * @param e the click, which knows which button it came from
+     */
+    // LO 6: One actionPerformed for all three buttons; getSource() tells them
+    // apart (no action commands, no instanceof)
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        if (e.getSource() == startButton) {
+            startSession();
+        } else if (e.getSource() == checkTotalsButton) {
+            checkTotals();
+        } else if (e.getSource() == logSessionButton) {
+            logSession();
+        }
+    }
+
+    /**
+     * Reads the setup form and builds one row per set.
+     */
+    // LO 7: Bad input shows a message instead of crashing the program
+    private void startSession() {
+        if (client == null) {
+            showError("Open or add a client first.");
+            return;
+        }
+        try {
+            int numberOfSets = Integer.parseInt(setsField.getText().trim());
+            int targetReps = Integer.parseInt(repsField.getText().trim());
+            if (numberOfSets < 1 || numberOfSets > 10 || targetReps < 1) {
+                showError("Sets must be from 1 to 10, and target reps must be at least 1.");
+                return;
+            }
+            sessionLift = lifts.get(liftBox.getSelectedIndex());
+            sessionTargetReps = targetReps;
+            buildSetRows(sessionLift, numberOfSets, targetReps);
+            clearTotals();
+        } catch (NumberFormatException e) {
+            showError("Number of sets and target reps must be whole numbers.");
+        }
+    }
+
+    /**
+     * Shows the volume, best estimated 1RM and level of the sets typed in so
+     * far, without logging them.
+     */
+    // LO 7: Bad input shows a message instead of crashing the program
+    private void checkTotals() {
+        try {
+            LiftSession session = buildSessionFromRows();
+            double best = session.getBestEstimated1RM();
+            volumeLabel.setText(String.format("Volume: %.0f lb", session.getTotalVolume()));
+            oneRMLabel.setText(String.format("Best est. 1RM: %.1f lb", best));
+            // LO 4: Polymorphism: the session's lift uses its own cutoffs
+            levelLabel.setText("Level: " + session.getLift().getLevel(best, client.getBodyweight(), client.getTable()));
+        } catch (InvalidEntryException e) {
+            showError(e.getMessage());
+        } catch (NumberFormatException e) {
+            showError("Fill in every row's actual reps and weight with numbers.");
+        } catch (DateTimeParseException e) {
+            showError("The date must look like 2026-12-12.");
+        }
+    }
+
+    /**
+     * Adds the session on screen to the client, then shows the Overview with
+     * the new numbers.
+     */
+    // LO 7: Bad input shows a message instead of crashing the program
+    private void logSession() {
+        try {
+            LiftSession session = buildSessionFromRows();
+            client.addSession(session);
+            window.showClient(client);
+            window.showScreen("Overview");
+            window.setStatus("Logged " + session.getLift().getName() + " for " + client.getName()
+                    + ". Press Save to keep it.");
+        } catch (InvalidEntryException e) {
+            showError(e.getMessage());
+        } catch (NumberFormatException e) {
+            showError("Fill in every row's actual reps and weight with numbers.");
+        } catch (DateTimeParseException e) {
+            showError("The date must look like 2026-12-12.");
+        }
+    }
+
+    /**
+     * Builds a LiftSession from the date field and the set rows on screen.
+     *
+     * @return the session, with one LoggedSet per row
+     * @throws InvalidEntryException if Start Session wasn't pressed, or a set
+     *                               or the session is rejected
+     */
+    private LiftSession buildSessionFromRows() throws InvalidEntryException {
+        if (client == null || sessionLift == null || repsFields.isEmpty()) {
+            throw new InvalidEntryException("Press Start Session first.");
+        }
+        String date = dateField.getText().trim();
+        // Throws DateTimeParseException unless the date looks like
+        // 2026-12-12 (which also keeps commas out of the save file)
+        LocalDate.parse(date);
+
+        LiftSession session = new LiftSession(sessionLift, date);
+        for (int i = 0; i < repsFields.size(); i++) {
+            int actualReps = Integer.parseInt(repsFields.get(i).getText().trim());
+            double weight = Double.parseDouble(weightFields.get(i).getText().trim());
+            session.addSet(new LoggedSet(sessionTargetReps, actualReps, weight));
+        }
+        return session;
+    }
+
+    /**
+     * Shows an error message in a pop-up window.
+     *
+     * @param message what went wrong
+     */
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Can't log session", JOptionPane.ERROR_MESSAGE);
     }
 
     /**
@@ -169,16 +313,23 @@ public class LogSessionPanel extends JPanel {
         repsFields.clear();
         weightFields.clear();
         setRows.add(new JLabel("Pick the lift, date, sets and target reps, then press Start Session."));
-        volumeLabel.setText("Volume: -");
-        oneRMLabel.setText("Best est. 1RM: -");
-        levelLabel.setText("Level: -");
+        clearTotals();
         setRows.revalidate();
         setRows.repaint();
     }
 
     /**
+     * Resets the three totals to dashes.
+     */
+    private void clearTotals() {
+        volumeLabel.setText("Volume: -");
+        oneRMLabel.setText("Best est. 1RM: -");
+        levelLabel.setText("Level: -");
+    }
+
+    /**
      * Builds one row per set, with the previous session's weight and reps
-     * for that set. The Start Session listener will call this.
+     * for that set. Start Session calls this.
      *
      * @param lift         the lift being logged
      * @param numberOfSets how many rows to build
