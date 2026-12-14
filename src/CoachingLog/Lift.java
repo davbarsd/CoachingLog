@@ -14,16 +14,16 @@ import java.util.ArrayList;
  *
  *         Version/date: 2.0, December 14, 2026
  *
- *         Responsibilities of class: Represents one barbell lift: its name,
- *         its estimated one-rep max (Epley formula), its working-weight table,
- *         and its strength level. Each subclass supplies its own level cutoffs.
+ *         Responsibilities of class: Represents one barbell lift: its name, its
+ *         estimated one-rep max (Epley formula), its working-weight table, and
+ *         its strength level. Each subclass supplies its own level cutoffs.
  */
 // LO 4: Lift is an abstract class. A Bench, Squat and Deadlift each is-a Lift.
 public abstract class Lift {
 
 	/**
-	 * Percentages of the one-rep max used for the working-weight table, from
-	 * 50% up to 100%.
+	 * Percentages of the one-rep max used for the working-weight table, from 50% up
+	 * to 100%.
 	 */
 	// LO 2: One-dimensional array. static and final, so every lift shares one
 	// copy that can't change.
@@ -43,8 +43,8 @@ public abstract class Lift {
 	}
 
 	/**
-	 * Calculates the estimated one-rep max with the Epley formula:
-	 * 1RM = weight * (1 + reps / 30).
+	 * Calculates the estimated one-rep max with the Epley formula: 1RM = weight *
+	 * (1 + reps / 30).
 	 *
 	 * @param weight the weight lifted in pounds
 	 * @param reps   the number of reps performed
@@ -70,8 +70,8 @@ public abstract class Lift {
 
 	/**
 	 * Turns a bodyweight ratio into a strength level, using the two cutoffs a
-	 * subclass passes in. Bench, Squat and Deadlift each call this from their
-	 * own getLevel.
+	 * subclass passes in. Bench, Squat and Deadlift each call this from their own
+	 * getLevel.
 	 *
 	 * @param ratio        the one-rep max divided by bodyweight
 	 * @param intermediate the lowest ratio that counts as Intermediate
@@ -102,8 +102,8 @@ public abstract class Lift {
 	}
 
 	/**
-	 * Builds the working-weight table for the GUI: one line per percentage,
-	 * from 95% down to 50% of the one-rep max (100% is skipped).
+	 * Builds the working-weight table for the GUI: one line per percentage, from
+	 * 95% down to 50% of the one-rep max (100% is skipped).
 	 *
 	 * @param oneRM the estimated one-rep max in pounds
 	 * @return the table as text, one percentage per line
@@ -120,10 +120,9 @@ public abstract class Lift {
 	}
 
 	/**
-	 * Builds a new list holding one of each lift, in the order the screens
-	 * show them: Bench Press, Back Squat, Deadlift. Every list of the three
-	 * lifts in the program comes from here, so the list is built in only one
-	 * place.
+	 * Builds a new list holding one of each lift, in the order the screens show
+	 * them: Bench Press, Back Squat, Deadlift. Every list of the three lifts in the
+	 * program comes from here, so the list is built in only one place.
 	 *
 	 * @return a new list with one Bench, one Squat and one Deadlift
 	 */

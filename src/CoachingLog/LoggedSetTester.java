@@ -16,8 +16,8 @@ package CoachingLog;
 
 public class LoggedSetTester {
 	/**
-	 * Creates one good set and four bad ones, and prints the volume or the
-	 * error message for each.
+	 * Creates one good set and four bad ones, and prints the volume or the error
+	 * message for each.
 	 *
 	 * @param args not used
 	 */

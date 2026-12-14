@@ -27,8 +27,8 @@ public class Bench extends Lift {
 
 	/**
 	 * Returns the Bench Press level by comparing the one-rep max with bodyweight.
-	 * Men: Intermediate at 1.1x, Elite at 2.0x.
-	 * Women: Intermediate at 0.75x, Elite at 1.5x.
+	 * Men: Intermediate at 1.1x, Elite at 2.0x. Women: Intermediate at 0.75x, Elite
+	 * at 1.5x.
 	 *
 	 * @param oneRM      the estimated one-rep max in pounds
 	 * @param bodyWeight the athlete's bodyweight in pounds

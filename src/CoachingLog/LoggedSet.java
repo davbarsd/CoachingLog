@@ -6,8 +6,7 @@ package CoachingLog;
  * @author David Barron
  *
  *         References: The constructor and getters follow the pattern of my own
- *         Lift class.
- *         Validation follows Java, Java, Java, Section 10.6.
+ *         Lift class. Validation follows Java, Java, Java, Section 10.6.
  *
  *         Version/date: 1.3, December 14, 2026
  *
@@ -25,8 +24,8 @@ public class LoggedSet implements Saveable {
 	 * Creates one set after checking that each entry is valid.
 	 *
 	 * @param targetReps the reps planned for the set (at least 1)
-	 * @param actualReps the reps the client completed (0 or more; 0 means a
-	 *                   failed set)
+	 * @param actualReps the reps the client completed (0 or more; 0 means a failed
+	 *                   set)
 	 * @param weight     the weight used, in pounds (cannot be negative)
 	 * @throws InvalidEntryException if any entry is out of range
 	 */

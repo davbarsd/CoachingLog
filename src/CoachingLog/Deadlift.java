@@ -26,9 +26,9 @@ public class Deadlift extends Lift {
 	}
 
 	/**
-	 * Returns the Deadlift level by comparing the one-rep max with bodyweight.
-	 * Men: Intermediate at 1.7x, Elite at 2.9x.
-	 * Women: Intermediate at 1.5x, Elite at 2.5x.
+	 * Returns the Deadlift level by comparing the one-rep max with bodyweight. Men:
+	 * Intermediate at 1.7x, Elite at 2.9x. Women: Intermediate at 1.5x, Elite at
+	 * 2.5x.
 	 *
 	 * @param oneRM      the estimated one-rep max in pounds
 	 * @param bodyWeight the athlete's bodyweight in pounds

@@ -12,8 +12,8 @@ package CoachingLog;
  *
  *         Version/date: 2.0, December 14, 2026
  *
- *         Responsibilities of class: Represents the Back Squat and supplies
- *         its own strength level cutoffs.
+ *         Responsibilities of class: Represents the Back Squat and supplies its
+ *         own strength level cutoffs.
  */
 // LO 4: A Squat is-a Lift (it extends Lift).
 public class Squat extends Lift {
@@ -26,9 +26,9 @@ public class Squat extends Lift {
 	}
 
 	/**
-	 * Returns the Squat level by comparing the one-rep max with bodyweight.
-	 * Men: Intermediate at 1.4x, Elite at 2.5x.
-	 * Women: Intermediate at 1.25x, Elite at 2.25x.
+	 * Returns the Squat level by comparing the one-rep max with bodyweight. Men:
+	 * Intermediate at 1.4x, Elite at 2.5x. Women: Intermediate at 1.25x, Elite at
+	 * 2.25x.
 	 *
 	 * @param oneRM      the estimated one-rep max in pounds
 	 * @param bodyWeight the athlete's bodyweight in pounds
