@@ -25,10 +25,15 @@ import javax.swing.JTextField;
  * @author David Barron
  *
  *         References: First draft by Claude (Anthropic) from my UML and
- *         mock-ups; reviewed and edited by me. Chat:
- *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
+ *         mock-ups; reviewed and edited by me. Chats:
+ *         https://claude.ai/share/defc9127-9baa-4499-b352-63ced2b9c4a1 (view)
+ *         https://claude.ai/share/97f121dd-ef36-4501-b505-05089a81ba85
+ *         (listeners). December 14, 2026 code audit (drafted by Claude,
+ *         reviewed by me): the lift list now comes from Lift.allLifts(), and
+ *         buildSessionFromRows() turns bad numbers and dates into my
+ *         InvalidEntryException.
  *
- *         Version/date: 1.1, December 12, 2026
+ *         Version/date: 1.2, December 14, 2026
  *
  *         Responsibilities of class: Shows the New Session screen: the setup
  *         form (lift, date, sets, target reps), one row per set with the
@@ -38,6 +43,10 @@ import javax.swing.JTextField;
 // LO 4: A LogSessionPanel is-a JPanel, and is-a ActionListener (it implements
 // ActionListener)
 public class LogSessionPanel extends JPanel implements ActionListener {
+    // JPanel can be saved as an object, so Java asks for a version number.
+    // This program never does that; the line just clears Eclipse's warning.
+    private static final long serialVersionUID = 1L;
+
     // LO 3: A LogSessionPanel has-a Client (the one being logged)
     private Client client;
 
@@ -45,10 +54,12 @@ public class LogSessionPanel extends JPanel implements ActionListener {
     // after a session is logged)
     private MainWindow window;
 
-    // The lift and target reps picked when Start Session was pressed
+    // LO 3: A LogSessionPanel has-a Lift (sessionLift, the lift picked when
+    // Start Session was pressed), along with that session's target reps
     private Lift sessionLift;
     private int sessionTargetReps;
 
+    // LO 3: A LogSessionPanel has-many Lifts (one per choice in liftBox)
     // LO 5: Strongly typed list of lifts, in the same order as liftBox
     private ArrayList<Lift> lifts;
     private JComboBox<String> liftBox;
@@ -83,10 +94,7 @@ public class LogSessionPanel extends JPanel implements ActionListener {
         setLayout(new BorderLayout(0, 16));
         setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
 
-        lifts = new ArrayList<Lift>();
-        lifts.add(new Bench());
-        lifts.add(new Squat());
-        lifts.add(new Deadlift());
+        lifts = Lift.allLifts();
 
         repsFields = new ArrayList<JTextField>();
         weightFields = new ArrayList<JTextField>();
@@ -242,10 +250,6 @@ public class LogSessionPanel extends JPanel implements ActionListener {
             levelLabel.setText("Level: " + session.getLift().getLevel(best, client.getBodyweight(), client.getTable()));
         } catch (InvalidEntryException e) {
             showError(e.getMessage());
-        } catch (NumberFormatException e) {
-            showError("Fill in every row's actual reps and weight with numbers.");
-        } catch (DateTimeParseException e) {
-            showError("The date must look like 2026-12-12.");
         }
     }
 
@@ -264,10 +268,6 @@ public class LogSessionPanel extends JPanel implements ActionListener {
                     + ". Press Save to keep it.");
         } catch (InvalidEntryException e) {
             showError(e.getMessage());
-        } catch (NumberFormatException e) {
-            showError("Fill in every row's actual reps and weight with numbers.");
-        } catch (DateTimeParseException e) {
-            showError("The date must look like 2026-12-12.");
         }
     }
 
@@ -275,25 +275,34 @@ public class LogSessionPanel extends JPanel implements ActionListener {
      * Builds a LiftSession from the date field and the set rows on screen.
      *
      * @return the session, with one LoggedSet per row
-     * @throws InvalidEntryException if Start Session wasn't pressed, or a set
-     *                               or the session is rejected
+     * @throws InvalidEntryException if Start Session wasn't pressed, the date
+     *                               or a number can't be read, or a set or
+     *                               the session is rejected
      */
+    // LO 7: My custom exception wraps the two library exceptions, so Check
+    // totals and Log Session only need to catch InvalidEntryException
     private LiftSession buildSessionFromRows() throws InvalidEntryException {
         if (client == null || sessionLift == null || repsFields.isEmpty()) {
             throw new InvalidEntryException("Press Start Session first.");
         }
         String date = dateField.getText().trim();
-        // Throws DateTimeParseException unless the date looks like
-        // 2026-12-12 (which also keeps commas out of the save file)
-        LocalDate.parse(date);
+        try {
+            // Throws DateTimeParseException unless the date looks like
+            // 2026-12-12 (which also keeps commas out of the save file)
+            LocalDate.parse(date);
 
-        LiftSession session = new LiftSession(sessionLift, date);
-        for (int i = 0; i < repsFields.size(); i++) {
-            int actualReps = Integer.parseInt(repsFields.get(i).getText().trim());
-            double weight = Double.parseDouble(weightFields.get(i).getText().trim());
-            session.addSet(new LoggedSet(sessionTargetReps, actualReps, weight));
+            LiftSession session = new LiftSession(sessionLift, date);
+            for (int i = 0; i < repsFields.size(); i++) {
+                int actualReps = Integer.parseInt(repsFields.get(i).getText().trim());
+                double weight = Double.parseDouble(weightFields.get(i).getText().trim());
+                session.addSet(new LoggedSet(sessionTargetReps, actualReps, weight));
+            }
+            return session;
+        } catch (NumberFormatException e) {
+            throw new InvalidEntryException("Fill in every row's actual reps and weight with numbers.");
+        } catch (DateTimeParseException e) {
+            throw new InvalidEntryException("The date must look like 2026-12-12.");
         }
-        return session;
     }
 
     /**

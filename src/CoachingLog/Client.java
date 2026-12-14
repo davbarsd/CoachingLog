@@ -8,8 +8,11 @@ import java.util.ArrayList;
  * @author David Barron
  *
  *         References: Follows the pattern of my LiftSession class.
+ *         December 14, 2026 code audit (suggested by Claude (Anthropic)):
+ *         getBest1RM stores each session's best in a variable instead of
+ *         calculating it twice.
  *
- *         Version/date: 1.1, December 11, 2026
+ *         Version/date: 1.2, December 14, 2026
  *
  *         Responsibilities of class: Represents one client (name, bodyweight,
  *         and standards table) and their lift sessions, reports each lift's
@@ -121,8 +124,10 @@ public class Client implements Saveable {
     public double getBest1RM(Lift lift) {
         double best = 0.0;
         for (LiftSession session : getSessionsFor(lift)) {
-            if (session.getBestEstimated1RM() > best) {
-                best = session.getBestEstimated1RM();
+            // Work out this session's best once, then compare and keep it
+            double sessionBest = session.getBestEstimated1RM();
+            if (sessionBest > best) {
+                best = sessionBest;
             }
         }
         return best;

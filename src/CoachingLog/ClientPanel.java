@@ -24,10 +24,14 @@ import javax.swing.ListSelectionModel;
  * @author David Barron
  *
  *         References: First draft by Claude (Anthropic) from my UML and
- *         mock-ups; reviewed and edited by me. Chat:
- *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
+ *         mock-ups; reviewed and edited by me. Chats:
+ *         https://claude.ai/share/defc9127-9baa-4499-b352-63ced2b9c4a1 (view)
+ *         https://claude.ai/share/97f121dd-ef36-4501-b505-05089a81ba85
+ *         (listeners). December 14, 2026 code audit (drafted by Claude,
+ *         reviewed by me): showError() replaces three copies of the same
+ *         error dialog.
  *
- *         Version/date: 1.1, December 12, 2026
+ *         Version/date: 1.2, December 14, 2026
  *
  *         Responsibilities of class: Shows the list of client names with the
  *         Open Client, Add and Remove buttons, handles those three buttons,
@@ -36,6 +40,10 @@ import javax.swing.ListSelectionModel;
 // LO 4: A ClientPanel is-a JPanel, and is-a ActionListener (it implements
 // ActionListener)
 public class ClientPanel extends JPanel implements ActionListener {
+    // JPanel can be saved as an object, so Java asks for a version number.
+    // This program never does that; the line just clears Eclipse's warning.
+    private static final long serialVersionUID = 1L;
+
     // LO 3: A ClientPanel has-a ClientRoster
     private ClientRoster roster;
 
@@ -146,8 +154,7 @@ public class ClientPanel extends JPanel implements ActionListener {
             // The save file splits on commas, so a comma in a name would
             // break loading
             if (name.contains(",")) {
-                JOptionPane.showMessageDialog(this, "Names can't contain commas.", "Can't add client",
-                        JOptionPane.ERROR_MESSAGE);
+                showError("Names can't contain commas.");
                 return;
             }
 
@@ -170,11 +177,20 @@ public class ClientPanel extends JPanel implements ActionListener {
             clientList.setSelectedValue(newClient.getName(), true);
             window.showClient(newClient);
         } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(this, "Bodyweight must be a number, like 165.", "Can't add client",
-                    JOptionPane.ERROR_MESSAGE);
+            showError("Bodyweight must be a number, like 165.");
         } catch (InvalidEntryException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Can't add client", JOptionPane.ERROR_MESSAGE);
+            showError(e.getMessage());
         }
+    }
+
+    /**
+     * Shows an error message in a pop-up window. Add uses it when a new
+     * client can't be added.
+     *
+     * @param message what went wrong
+     */
+    private void showError(String message) {
+        JOptionPane.showMessageDialog(this, message, "Can't add client", JOptionPane.ERROR_MESSAGE);
     }
 
     /**

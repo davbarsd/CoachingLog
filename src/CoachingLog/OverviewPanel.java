@@ -22,10 +22,13 @@ import javax.swing.table.DefaultTableModel;
  * @author David Barron
  *
  *         References: First draft by Claude (Anthropic) from my UML and
- *         mock-ups; reviewed and edited by me. Chat:
- *         https://claude.ai/code/session_01ATbFGjrkuy1LY5SG2FJRSd
+ *         mock-ups; reviewed and edited by me. Chats:
+ *         https://claude.ai/share/defc9127-9baa-4499-b352-63ced2b9c4a1 (view)
+ *         https://claude.ai/share/97f121dd-ef36-4501-b505-05089a81ba85
+ *         (listeners). December 14, 2026 code audit (drafted by Claude,
+ *         reviewed by me): the lift list now comes from Lift.allLifts().
  *
- *         Version/date: 1.1, December 12, 2026
+ *         Version/date: 1.2, December 14, 2026
  *
  *         Responsibilities of class: Shows one client's best estimated 1RM,
  *         bodyweight ratio and strength level for each lift, and a table of
@@ -35,10 +38,15 @@ import javax.swing.table.DefaultTableModel;
 // LO 4: An OverviewPanel is-a JPanel, and is-a ActionListener (it implements
 // ActionListener)
 public class OverviewPanel extends JPanel implements ActionListener {
+    // JPanel can be saved as an object, so Java asks for a version number.
+    // This program never does that; the line just clears Eclipse's warning.
+    private static final long serialVersionUID = 1L;
+
     // LO 3: An OverviewPanel has-a MainWindow (so its button can switch
     // screens)
     private MainWindow window;
 
+    // LO 3: An OverviewPanel has-many Lifts (one per lift card)
     // LO 5: Strongly typed lists: one Lift and one of each label per lift,
     // in the same order
     private ArrayList<Lift> lifts;
@@ -64,10 +72,7 @@ public class OverviewPanel extends JPanel implements ActionListener {
         setLayout(new BorderLayout(0, 16));
         setBorder(BorderFactory.createEmptyBorder(16, 24, 16, 24));
 
-        lifts = new ArrayList<Lift>();
-        lifts.add(new Bench());
-        lifts.add(new Squat());
-        lifts.add(new Deadlift());
+        lifts = Lift.allLifts();
 
         oneRMLabels = new ArrayList<JLabel>();
         ratioLabels = new ArrayList<JLabel>();

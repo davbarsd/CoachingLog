@@ -7,7 +7,8 @@ package CoachingLog;
  *
  *         References: Follows the pattern of my Client class.
  *         https://claude.ai/share/defc9127-9baa-4499-b352-63ced2b9c4a1
- *         Version/date: 1.0, December 9, 2026
+ *
+ *         Version/date: 1.1, December 14, 2026
  *
  *         Responsibilities of class: Tests ClientRoster by adding two
  *         clients, rejecting a duplicate name, finding and logging a session
@@ -15,6 +16,12 @@ package CoachingLog;
  */
 
 public class ClientRosterTester {
+    /**
+     * Adds, finds and removes clients, and prints the roster size after each
+     * step.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
         ClientRoster roster = new ClientRoster();
 

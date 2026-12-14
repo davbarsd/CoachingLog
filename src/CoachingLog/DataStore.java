@@ -18,8 +18,11 @@ import java.io.PrintWriter;
  *         (Anthropic); the inner loops are mine. For load() and
  *         liftFromName(), Claude gave placeholder shapes and pointed out
  *         fixes; I typed them.
+ *         https://claude.ai/share/97f121dd-ef36-4501-b505-05089a81ba85
+ *         December 14, 2026 code audit (drafted by Claude, reviewed by me):
+ *         writeLine(), and the loop over Lift.allLifts() in liftFromName().
  *
- *         Version/date: 1.1, December 12, 2026
+ *         Version/date: 1.2, December 14, 2026
  *
  *         Responsibilities of class: Saves the roster to a text file and loads
  *         it back.
@@ -40,19 +43,33 @@ public class DataStore {
     public void save(ClientRoster roster) throws IOException {
         try (PrintWriter out = new PrintWriter(new FileWriter(FILE_NAME))) {
             for (Client client : roster.getClients()) {
-                out.println(client.toFileLine());
+                writeLine(out, client);
 
                 // Each of this client's sessions goes right after its line
                 for (LiftSession session : client.getSessions()) {
-                    out.println(session.toFileLine());
+                    writeLine(out, session);
 
                     // Each of this session's sets goes right after its line
                     for (LoggedSet set : session.getSets()) {
-                        out.println(set.toFileLine());
+                        writeLine(out, set);
                     }
                 }
             }
         }
+    }
+
+    /**
+     * Writes one object's line to the save file. Clients, sessions and sets
+     * all come through here, because each one is-a Saveable.
+     *
+     * @param out  the open save file
+     * @param item the client, session or set to write
+     */
+    // LO 4: The parameter's type is the Saveable interface, so this one
+    // method takes a Client, a LiftSession or a LoggedSet, and each one's own
+    // toFileLine runs (polymorphism through an interface).
+    private void writeLine(PrintWriter out, Saveable item) {
+        out.println(item.toFileLine());
     }
 
     /**
@@ -108,14 +125,13 @@ public class DataStore {
     // LO 4: Declared type is Lift, but the object returned is a Bench, Squat,
     // or Deadlift, so each one's own getLevel runs (polymorphism).
     private Lift liftFromName(String name) throws InvalidEntryException {
-        if (name.equals("Bench Press")) {
-            return new Bench();
-        } else if (name.equals("Back Squat")) {
-            return new Squat();
-        } else if (name.equals("Deadlift")) {
-            return new Deadlift();
-        } else {
-            throw new InvalidEntryException("Unknown lift name: " + name);
+        // Lift.allLifts() is the one place the three lifts are listed, so a
+        // name saved with getName() always finds its match here
+        for (Lift lift : Lift.allLifts()) {
+            if (lift.getName().equals(name)) {
+                return lift;
+            }
         }
+        throw new InvalidEntryException("Unknown lift name: " + name);
     }
 }

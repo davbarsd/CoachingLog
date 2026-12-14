@@ -8,8 +8,9 @@ package CoachingLog;
  *         References: First draft by Claude (Anthropic) from my UML; reviewed
  *         and edited by me. Follows the pattern of my LoggedSetTester and
  *         LiftSessionTester classes.
+ *         https://claude.ai/share/6ec6572d-2c8f-4366-8e0a-c1eefae6c0cc
  *
- *         Version/date: 1.0, December 7, 2026
+ *         Version/date: 1.1, December 14, 2026
  *
  *         Responsibilities of class: Tests Client with invalid entries and
  *         with a client who has two bench sessions and one squat session,
@@ -17,6 +18,12 @@ package CoachingLog;
  */
 
 public class ClientTester {
+    /**
+     * Tries three bad clients, then builds a good one with three sessions and
+     * prints what Client reports about them.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
         // LO 7: each bad entry is in its own try/catch, so it prints a
         // message instead of crashing the program.

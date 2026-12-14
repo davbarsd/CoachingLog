@@ -5,18 +5,24 @@ package CoachingLog;
  *
  * @author David Barron
  *
- *         References: Follows the pattern of my own Tester class from my 1RM Calculator. 
- *         try/catch from Java, Java, Java, Section 10.4.
+ *         References: Follows the pattern of my own Tester class from my 1RM
+ *         Calculator. try/catch from Java, Java, Java, Section 10.4.
  *
- *         Version/date: 1.0, November 18, 2026
+ *         Version/date: 1.1, December 14, 2026
  *
  *         Responsibilities of class: Tests LoggedSet with normal and invalid
  *         inputs and prints the volume or the error message for each one.
  */
 
 public class LoggedSetTester {
+	/**
+	 * Creates one good set and four bad ones, and prints the volume or the
+	 * error message for each.
+	 *
+	 * @param args not used
+	 */
 	public static void main(String[] args) {
-		// LO7: each test is in its own try/catch, so a bad entry prints a
+		// LO 7: each test is in its own try/catch, so a bad entry prints a
 		// message instead of crashing the program.
 		// Normal Set
 		try {

@@ -13,8 +13,9 @@ import java.util.ArrayList;
  *
  *         References: First draft by Claude (Anthropic) from my UML; reviewed
  *         and edited by me.
+ *         https://claude.ai/share/97f121dd-ef36-4501-b505-05089a81ba85
  *
- *         Version/date: 1.0, December 12, 2026
+ *         Version/date: 1.1, December 14, 2026
  *
  *         Responsibilities of class: Tests DataStore by loading a missing
  *         file, loading a file with an unknown lift, and saving a roster then
@@ -25,6 +26,12 @@ public class DataStoreTester {
     // Same file name DataStore uses. Running this tester overwrites it.
     private static final String FILE_NAME = "coachinglog.txt";
 
+    /**
+     * Runs the three DataStore tests and prints each result. Overwrites
+     * coachinglog.txt, so don't run it after saving real clients.
+     *
+     * @param args not used
+     */
     public static void main(String[] args) {
         DataStore store = new DataStore();
 
@@ -124,11 +131,8 @@ public class DataStoreTester {
      * @return the summary, one item per line
      */
     private static String describe(ClientRoster roster) {
-        // LO 5: Strongly typed list of the three lifts
-        ArrayList<Lift> lifts = new ArrayList<Lift>();
-        lifts.add(new Bench());
-        lifts.add(new Squat());
-        lifts.add(new Deadlift());
+        // LO 5: Strongly typed list of the three lifts, from Lift.allLifts()
+        ArrayList<Lift> lifts = Lift.allLifts();
 
         String summary = "";
         for (Client client : roster.getClients()) {

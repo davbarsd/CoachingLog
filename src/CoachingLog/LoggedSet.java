@@ -9,7 +9,7 @@ package CoachingLog;
  *         Lift class.
  *         Validation follows Java, Java, Java, Section 10.6.
  *
- *         Version/date: 1.2, December 11, 2026
+ *         Version/date: 1.3, December 14, 2026
  *
  *         Responsibilities of class: Represents one performed set (target reps,
  *         actual reps, and weight), rejects invalid entries, and reports its
@@ -30,7 +30,7 @@ public class LoggedSet implements Saveable {
 	 * @param weight     the weight used, in pounds (cannot be negative)
 	 * @throws InvalidEntryException if any entry is out of range
 	 */
-	// LO7: throws my custom exception instead of storing a bad entry.
+	// LO 7: throws my custom exception instead of storing a bad entry.
 	public LoggedSet(int targetReps, int actualReps, double weight) throws InvalidEntryException {
 		if (targetReps <= 0) {
 			throw new InvalidEntryException("Target reps cannot be 0 or less.");
@@ -46,18 +46,38 @@ public class LoggedSet implements Saveable {
 		this.weight = weight;
 	}
 
+	/**
+	 * Returns the reps planned for this set.
+	 *
+	 * @return the target reps
+	 */
 	public int getTargetReps() {
 		return targetReps;
 	}
 
+	/**
+	 * Returns the reps the client completed.
+	 *
+	 * @return the actual reps (0 means a failed set)
+	 */
 	public int getActualReps() {
 		return actualReps;
 	}
 
+	/**
+	 * Returns the weight used for this set.
+	 *
+	 * @return the weight in pounds
+	 */
 	public double getWeight() {
 		return weight;
 	}
 
+	/**
+	 * Returns this set's volume: actual reps times weight.
+	 *
+	 * @return the volume in pounds
+	 */
 	public double getVolume() {
 		return weight * actualReps;
 	}
