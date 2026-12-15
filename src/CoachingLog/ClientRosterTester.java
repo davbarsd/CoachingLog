@@ -5,10 +5,11 @@ package CoachingLog;
  *
  * @author David Barron
  *
- *         References: Follows the pattern of my Client class.
+ *         References: First draft by Claude (Anthropic) from my UML; reviewed
+ *         and edited by me. Follows the pattern of my ClientTester class.
  *         https://claude.ai/share/defc9127-9baa-4499-b352-63ced2b9c4a1
  *
- *         Version/date: 1.1, December 14, 2026
+ *         Version/date: 1.2, December 15, 2026
  *
  *         Responsibilities of class: Tests ClientRoster by adding two clients,
  *         rejecting a duplicate name, finding and logging a session for a
